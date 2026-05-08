@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Logistic Regression</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-brand">Logistic Regression</div>
+        <div class="nav-links">
+            <a href="/">Predictor</a>
+            <a href="/dashboard" class="active">Dashboard</a>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="hero">
+            <h1>Model <span class="highlight">Dashboard</span></h1>
+            <p>Performance metrics for both CSV and Image models</p>
+        </div>
+
+        <!-- Part A: CSV Model -->
+        <div class="section-header">
+            <span class="section-badge">Part A</span>
+            <h2>CSV Data - Fake News Detection</h2>
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-card accent-green">
+                <div class="stat-number">{{ stats.accuracy }}%</div>
+                <div class="stat-label">Model Accuracy</div>
+            </div>
+            <div class="stat-card accent-blue">
+                <div class="stat-number">{{ "{:,}".format(stats.total_samples) }}</div>
+                <div class="stat-label">Total Samples</div>
+            </div>
+            <div class="stat-card accent-red">
+                <div class="stat-number">{{ "{:,}".format(stats.fake_samples) }}</div>
+                <div class="stat-label">Fake News Samples</div>
+            </div>
+            <div class="stat-card accent-teal">
+                <div class="stat-number">{{ "{:,}".format(stats.real_samples) }}</div>
+                <div class="stat-label">Real News Samples</div>
+            </div>
+        </div>
+
+        <div class="metrics-section">
+            <h2>CSV Model Detailed Metrics</h2>
+            <div class="metrics-grid">
+                <div class="metric-card">
+                    <h3>Fake News Detection</h3>
+                    <div class="metric-row">
+                        <span>Precision</span>
+                        <span class="metric-value">{{ "%.2f"|format(stats.report.FAKE.precision * 100) }}%</span>
+                    </div>
+                    <div class="metric-row">
+                        <span>Recall</span>
+                        <span class="metric-value">{{ "%.2f"|format(stats.report.FAKE.recall * 100) }}%</span>
+                    </div>
+                    <div class="metric-row">
+                        <span>F1-Score</span>
+                        <span class="metric-value">{{ "%.2f"|format(stats.report.FAKE['f1-score'] * 100) }}%</span>
+                    </div>
+                </div>
+                <div class="metric-card">
+                    <h3>Real News Detection</h3>
+                    <div class="metric-row">
+                        <span>Precision</span>
+                        <span class="metric-value">{{ "%.2f"|format(stats.report.REAL.precision * 100) }}%</span>
+                    </div>
+                    <div class="metric-row">
+                        <span>Recall</span>
+                        <span class="metric-value">{{ "%.2f"|format(stats.report.REAL.recall * 100) }}%</span>
+                    </div>
+                    <div class="metric-row">
+                        <span>F1-Score</span>
+                        <span class="metric-value">{{ "%.2f"|format(stats.report.REAL['f1-score'] * 100) }}%</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="model-info">
+            <h2>CSV Model Information</h2>
+            <div class="info-grid">
+                <div class="info-item">
+                    <span class="info-label">Algorithm</span>
+                    <span class="info-value">Logistic Regression</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Vectorizer</span>
+                    <span class="info-value">TF-IDF (5,000 features)</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Dataset</span>
+                    <span class="info-value">Fake and Real News (Kaggle)</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Train/Test Split</span>
+                    <span class="info-value">80% / 20%</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Part B: Image Model -->
+        <div class="section-header">
+            <span class="section-badge badge-image">Part B</span>
+            <h2>Image Data - Digit Recognition</h2>
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-card accent-green">
+                <div class="stat-number">{{ img_stats.accuracy }}%</div>
+                <div class="stat-label">Model Accuracy</div>
+            </div>
+            <div class="stat-card accent-blue">
+                <div class="stat-number">{{ img_stats.total_images }}</div>
+                <div class="stat-label">Total Images</div>
+            </div>
+            <div class="stat-card accent-purple">
+                <div class="stat-number">{{ img_stats.num_classes }}</div>
+                <div class="stat-label">Classes (0-9)</div>
+            </div>
+            <div class="stat-card accent-teal">
+                <div class="stat-number">{{ img_stats.image_size }}</div>
+                <div class="stat-label">Image Size (pixels)</div>
+            </div>
+        </div>
+
+        <div class="metrics-section">
+            <h2>Image Model Detailed Metrics</h2>
+            <div class="digit-metrics">
+                {% for digit in range(10) %}
+                <div class="digit-metric-row">
+                    <span class="digit-label">Digit {{ digit }}</span>
+                    <div class="digit-bars">
+                        <span class="digit-stat">P: {{ "%.0f"|format(img_stats.report[digit|string].precision * 100) }}%</span>
+                        <span class="digit-stat">R: {{ "%.0f"|format(img_stats.report[digit|string].recall * 100) }}%</span>
+                        <span class="digit-stat">F1: {{ "%.0f"|format(img_stats.report[digit|string]['f1-score'] * 100) }}%</span>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="model-info">
+            <h2>Image Model Information</h2>
+            <div class="info-grid">
+                <div class="info-item">
+                    <span class="info-label">Algorithm</span>
+                    <span class="info-value">Logistic Regression (Multinomial)</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Dataset</span>
+                    <span class="info-value">Sklearn Digits (1,797 images)</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Features</span>
+                    <span class="info-value">64 (8x8 flattened pixels)</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Train/Test Split</span>
+                    <span class="info-value">80% / 20%</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <p>Assignment 1: Logistic Regression | Built with Flask & Scikit-Learn</p>
+    </footer>
+</body>
+</html>
